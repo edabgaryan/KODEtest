@@ -1,50 +1,232 @@
-# Welcome to your Expo app 👋
+# Abgaryan Edgar
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Декомпозиция задания
 
-## Get started
+Тестовое задание — Список сотрудников
 
-1. Install dependencies
+Описание проекта
 
-   ```bash
-   npm install
-   ```
+В рамках задания реализовано мобильное приложение на React Native (Expo + expo-router) для отображения списка сотрудников компании.
 
-2. Start the app
+Приложение загружает список работников с API и позволяет:
 
-   ```bash
-   npx expo start
-   ```
+- искать сотрудников
+- фильтровать по департаментам
+- сортировать список
+- просматривать детали пользователя
+- обновлять список pull-to-refresh
+- работать в offline (если данные уже были загружены)
 
-In the output, you'll find options to open the app in a
+🚀 Запуск приложения
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+При запуске приложения:
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+1. Отображается экран 2.0.0 в состоянии загрузки (экран 1.0.0).
+2. Выполняется запрос к API для получения списка сотрудников.
+3. Далее возможны 3 варианта:
 
-## Get a fresh project
+✅ Успешная загрузка  
+Отображается Top App Bar и список сотрудников.
 
-When you're ready, run:
+❌ Ошибка загрузки / нет интернета / API ошибка  
+Отображается экран «Критическая ошибка» с кнопкой "Попробовать снова".
 
-```bash
-npm run reset-project
-```
+🧭 Главный экран (2.0.0 — Люди)
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Top App Bar состоит из:
 
-## Learn more
+- поля поиска с иконкой
+- кнопки сортировки
+- панели вкладок департаментов
 
-To learn more about developing your project with Expo, look at the following resources:
+При переключении вкладки:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- список фильтруется
+- показываются сотрудники выбранного департамента
+- либо все сотрудники (если выбрана вкладка «Все»)
 
-## Join the community
+📂 Соответствие департаментов
 
-Join our community of developers creating universal apps.
+android -> Android
+ios -> iOS
+design -> Дизайн
+management -> Менеджмент
+qa -> QA
+back_office -> Бэк-офис
+frontend -> Frontend
+hr -> HR
+pr -> PR
+backend -> Backend
+support -> Техподдержка
+analytics -> Аналитика
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+🔎 Поиск
+
+Поиск работает по:
+
+- имени
+- фамилии
+- никнейму (userTag)
+
+Реализован debounce — фильтрация происходит после того, как пользователь закончил печатать.
+
+Если результатов нет — отображается экран:
+2.0.2Г Люди (Ошибка поиска)
+С текстом "Мы никого не нашли".
+
+🔃 Сортировка
+
+При нажатии на кнопку фильтра открывается Bottom Sheet.
+
+Доступно два варианта:
+
+- По алфавиту (по умолчанию)
+- По дню рождения
+
+После выбора:
+
+- модальное окно закрывается
+- список обновляется
+
+Режим "По алфавиту":
+Показывается фото, имя, никнейм и должность.
+
+Режим "По дню рождения":
+Сортировка от ближайшего дня рождения.
+Если следующий ДР уже в следующем году — отображается блок с годом (экран 2.0.1).
+
+👤 Экран «Детали»
+
+При нажатии на сотрудника открывается экран деталей.
+
+Содержит:
+
+- кнопку назад
+- аватар
+- имя
+- никнейм
+- должность
+- дату рождения
+- возраст
+- номер телефона
+
+При нажатии на номер телефона открывается системное приложение для звонка.
+
+🔄 Pull-to-Refresh
+
+На главном экране реализовано обновление списка при свайпе вниз.
+
+Используется кастомный фиолетовый спиннер.
+Список обновляется при отпускании.
+
+🌐 Real-time отслеживание сети
+
+Реализовано отслеживание состояния сети устройства.
+
+Если пропадает интернет:
+
+- отображается сообщение об ошибке сети
+- приложение остается доступным в offline режиме
+- можно пользоваться уже загруженными данными
+
+При восстановлении сети:
+
+- отображается состояние загрузки
+- список на активной вкладке обновляется
+
+💾 Сохранение состояния
+
+Если:
+
+- выбрана сортировка «по дню рождения»
+- введён текст поиска
+- пользователь перешёл в экран деталей
+- затем вернулся назад
+
+→ состояние сортировки и поиска сохраняется.
+
+⚙ Варианты реализации фильтрации
+
+1. Клиентская фильтрация (реализовано)
+
+Все пользователи загружаются один раз,
+дальше фильтрация происходит на клиенте.
+
+Плюсы:
+
+- меньше запросов
+- быстро работает
+- работает offline
+
+Минусы:
+
+- при очень большом количестве данных может нагружать устройство
+
+2. Серверная фильтрация (\_\_example)
+
+Можно запрашивать пользователей по департаменту с сервера.
+
+Плюсы:
+
+- меньше данных передается
+- подходит для больших проектов
+
+Минусы:
+
+- больше сетевых запросов
+- не работает offline
+- возможны задержки при переключении вкладок
+
+📄 Пагинация
+
+Клиентская пагинация:
+Все данные загружаются сразу.
+
+Плюсы:
+
+- удобно для поиска и сортировки
+- просто реализовать
+
+Минусы:
+
+- плохо масштабируется
+
+Серверная пагинация:
+Данные загружаются частями.
+
+Плюсы:
+
+- подходит для больших объёмов данных
+- меньше нагрузка на устройство
+
+Минусы:
+
+- сложнее логика
+- нужно хранить состояние страниц
+- сложнее реализовать offline
+
+🛠 Используемые технологии
+
+- React Native
+- Expo
+- expo-router
+- TypeScript
+- Animated API
+- SafeAreaView
+- debounce
+- кастомные UI-компоненты
+
+🎯 Итог
+
+В проекте реализованы:
+
+- загрузка данных
+- обработка ошибок
+- фильтрация
+- поиск
+- сортировка
+- экран деталей
+- pull-to-refresh
+- offline режим
+- сохранение состояния
+- кастомная анимация
